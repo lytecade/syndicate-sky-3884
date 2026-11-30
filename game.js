@@ -48,6 +48,7 @@
   // ---------------------------------------------------------------------------
   // Game state
   // ---------------------------------------------------------------------------
+  const MAX_WAVE = 25;
   let state = 'start'; // 'start' | 'playing' | 'gameover'
   let score = 0;
   let lives = 3;
@@ -61,6 +62,7 @@
   let comboCount = 0;
   let comboTimer = 0;
   let bossActive = false;
+  let bossSpawnedForWave = false;
 
   // ---------------------------------------------------------------------------
   // Player
@@ -593,6 +595,7 @@
     comboCount = 0;
     comboTimer = 0;
     bossActive = false;
+    bossSpawnedForWave = false;
     player.x = CW / 2;
     player.y = Math.max(player.h / 2 + 10, CH - 100);
     player.invincible = 60;
@@ -614,15 +617,39 @@
   // ---------------------------------------------------------------------------
   // Enemy spawning
   // ---------------------------------------------------------------------------
-  function spawnEnemy() {
-    const types = ['basic'];
-    if (wave >= 2) types.push('fast');
-    if (wave >= 3) types.push('tank');
-    if (wave >= 4) types.push('shooter');
-    if (wave >= 5) types.push('zigzag');
+  function getEnemiesPerWave(w) {
+    return 6 + w * 3;
+  }
 
-    const type = types[Math.floor(Math.random() * types.length)];
+  function pickEnemyType(w) {
+    const weighted = [
+      { type: 'basic', weight: w <= 5 ? 3 : Math.max(1, 7 - w) },
+    ];
+    if (w >= 2) weighted.push({ type: 'fast', weight: w <= 5 ? 3 : 3 + Math.floor((w - 5) / 2) });
+    if (w >= 3) weighted.push({ type: 'tank', weight: w <= 5 ? 3 : 3 + Math.floor((w - 4) / 2) });
+    if (w >= 4) weighted.push({ type: 'shooter', weight: w <= 5 ? 3 : 3 + Math.floor((w - 4) / 2) });
+    if (w >= 5) weighted.push({ type: 'zigzag', weight: w <= 5 ? 3 : 3 + Math.floor((w - 5) / 2) });
+
+    const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < weighted.length; i++) {
+      r -= weighted[i].weight;
+      if (r <= 0) return weighted[i].type;
+    }
+    return weighted[weighted.length - 1].type;
+  }
+
+  function getBossCountForWave(w) {
+    if (w % 5 !== 0) return 0;
+    if (w >= 25) return 3;
+    if (w >= 15) return 2;
+    return 1;
+  }
+
+  function spawnEnemy() {
+    const type = pickEnemyType(wave);
     const margin = 50;
+    const speedMult = Math.min(2.0, 1 + (wave - 1) * 0.045);
 
     const base = {
       x: margin + Math.random() * (CW - margin * 2),
@@ -630,8 +657,8 @@
       w: 36,
       h: 36,
       type: type,
-      hp: 1,
-      speed: 1.5,
+      hp: wave >= 16 ? 3 : (wave >= 7 ? 2 : 1),
+      speed: 1.5 * speedMult,
       score: 100,
       moveTimer: Math.random() * Math.PI * 2,
       movePhase: Math.random() * Math.PI * 2,
@@ -643,27 +670,30 @@
     switch (type) {
       case 'fast':
         Object.assign(base, {
-          speed: 2.8, w: 28, h: 28, hp: 1, score: 150,
+          speed: 2.8 * speedMult, w: 28, h: 28,
+          hp: wave >= 18 ? 3 : (wave >= 8 ? 2 : 1), score: 150,
           movePattern: 'sine',
         });
         break;
       case 'tank':
         Object.assign(base, {
-          speed: 0.7, w: 48, h: 48,
-          hp: 3 + Math.floor(wave / 3), score: 300,
+          speed: 0.7 * speedMult, w: 48, h: 48,
+          hp: 3 + Math.floor(wave / 2), score: 300,
           movePattern: 'straight',
         });
         break;
       case 'shooter':
         Object.assign(base, {
-          speed: 1.0, w: 40, h: 40, hp: 2, score: 250,
+          speed: 1.0 * speedMult, w: 40, h: 40,
+          hp: 2 + Math.floor((wave - 1) / 3), score: 250,
           movePattern: 'sine',
-          fireRate: Math.max(50, 110 - wave * 4),
+          fireRate: Math.max(32, 110 - wave * 4),
         });
         break;
       case 'zigzag':
         Object.assign(base, {
-          speed: 1.4, w: 32, h: 32, hp: 2, score: 200,
+          speed: 1.4 * speedMult, w: 32, h: 32,
+          hp: 2 + Math.floor((wave - 1) / 4), score: 200,
           movePattern: 'zigzag',
         });
         break;
@@ -674,27 +704,42 @@
 
   function spawnBoss() {
     bossActive = true;
-    const boss = {
-      x: CW / 2,
-      y: -80,
-      w: 120,
-      h: 80,
-      type: 'boss',
-      hp: 20 + wave * 5,
-      maxHp: 20 + wave * 5,
-      speed: 0.5,
-      score: 2000 + wave * 500,
-      moveTimer: 0,
-      movePattern: 'boss',
-      phase: 0,
-      phaseTimer: 0,
-      fireTimer: 0,
-      fireRate: 30,
-      flashTimer: 0,
-      entering: true,
-      targetY: Math.min(100, CH * 0.2),
-    };
-    enemies.push(boss);
+    const count = Math.max(1, getBossCountForWave(wave));
+    const bossHp = 20 + wave * 6;
+    const baseTargetY = Math.min(100, CH * 0.2);
+
+    for (let i = 0; i < count; i++) {
+      let spawnX = CW / 2;
+      let targetY = baseTargetY;
+      if (count === 2) {
+        spawnX = i === 0 ? CW * 0.3 : CW * 0.7;
+      } else if (count === 3) {
+        spawnX = i === 0 ? CW * 0.22 : (i === 1 ? CW * 0.5 : CW * 0.78);
+        targetY = i === 1 ? Math.max(65, baseTargetY - 20) : baseTargetY + 15;
+      }
+
+      const boss = {
+        x: spawnX,
+        y: -80 - i * 35,
+        w: 120,
+        h: 80,
+        type: 'boss',
+        hp: bossHp,
+        maxHp: bossHp,
+        speed: 0.5 + Math.min(0.6, wave * 0.025),
+        score: 2000 + wave * 500,
+        moveTimer: (i * Math.PI * 2) / count,
+        movePattern: 'boss',
+        phase: i % 3,
+        phaseTimer: 0,
+        fireTimer: Math.floor((i * 14) / count),
+        fireRate: Math.max(20, 36 - Math.floor(wave * 0.6)) + (count - 1) * 10,
+        flashTimer: 0,
+        entering: true,
+        targetY: targetY,
+      };
+      enemies.push(boss);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -919,7 +964,7 @@
     // ---- Wave management ----
     if (!bossActive && enemiesSpawned < enemiesPerWave && waveDelay <= 0) {
       waveTimer++;
-      const spawnInterval = Math.max(18, 45 - wave * 2);
+      const spawnInterval = Math.max(10, 46 - Math.floor(wave * 1.5));
       if (waveTimer % spawnInterval === 0) {
         spawnEnemy();
         enemiesSpawned++;
@@ -929,17 +974,21 @@
     if (!bossActive && enemiesSpawned >= enemiesPerWave && enemies.length === 0) {
       waveDelay++;
       if (waveDelay > 70) {
-        // Boss every 5 waves
-        if (wave % 5 === 0) {
+        // Boss every 5 waves (1 boss on 5/10, 2 on 15/20, 3 on 25)
+        if (wave % 5 === 0 && !bossSpawnedForWave) {
+          bossSpawnedForWave = true;
           spawnBoss();
-          enemiesPerWave = 6 + wave * 3;
+          waveDelay = 0;
         } else {
-          wave++;
-          enemiesPerWave = 6 + wave * 3;
+          if (wave < MAX_WAVE) {
+            wave++;
+          }
+          bossSpawnedForWave = false;
+          enemiesPerWave = getEnemiesPerWave(wave);
+          waveDelay = 0;
+          enemiesSpawned = 0;
+          enemiesDefeated = 0;
         }
-        waveDelay = 0;
-        enemiesSpawned = 0;
-        enemiesDefeated = 0;
       }
     }
 
@@ -1018,7 +1067,6 @@
             screenShake = big ? 20 : 5;
             dropPowerup(e);
             if (e.type === 'boss') {
-              bossActive = false;
               // Extra powerup drop for boss
               powerups.push({
                 x: e.x, y: e.y,
@@ -1033,6 +1081,9 @@
             }
             enemies.splice(i, 1);
             enemiesDefeated++;
+            if (e.type === 'boss' && !enemies.some(en => en.type === 'boss')) {
+              bossActive = false;
+            }
           }
           break;
         }
@@ -1982,10 +2033,22 @@
         ctx.fillText('WAVE ' + wave + ' CLEAR', CW / 2, CH / 2 - 25);
 
         if (!bossActive) {
-          ctx.fillStyle = C.cyan;
-          ctx.shadowColor = C.cyan;
-          ctx.font = '20px monospace';
-          ctx.fillText('WAVE ' + (wave + 1) + ' INCOMING', CW / 2, CH / 2 + 10);
+          if (wave % 5 === 0 && !bossSpawnedForWave) {
+            const bossCount = getBossCountForWave(wave);
+            ctx.fillStyle = C.red;
+            ctx.shadowColor = C.red;
+            ctx.font = 'bold 20px monospace';
+            const bossText = bossCount > 1
+              ? '⚠ ' + bossCount + ' BOSSES INCOMING ⚠'
+              : '⚠ BOSS INCOMING ⚠';
+            ctx.fillText(bossText, CW / 2, CH / 2 + 10);
+          } else {
+            const nextWave = wave < MAX_WAVE ? wave + 1 : MAX_WAVE;
+            ctx.fillStyle = C.cyan;
+            ctx.shadowColor = C.cyan;
+            ctx.font = '20px monospace';
+            ctx.fillText('WAVE ' + nextWave + ' INCOMING', CW / 2, CH / 2 + 10);
+          }
         }
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
