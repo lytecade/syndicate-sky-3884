@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpolygon points='16,2 19,10 19,24 13,24 13,10' fill='%231B2632'/%3E%3Cpolygon points='16,1 18,7 14,7' fill='%23B2DCEF'/%3E%3Crect x='15' y='0' width='2' height='3' fill='%23FFFFFF'/%3E%3Cpolygon points='13,14 4,21 4,25 12,23 13,20' fill='%23005784'/%3E%3Cpolygon points='19,14 28,21 28,25 20,23 19,20' fill='%23005784'/%3E%3Crect x='4' y='23' width='3' height='3' fill='%23BE2633'/%3E%3Crect x='25' y='23' width='3' height='3' fill='%23BE2633'/%3E%3Cpolygon points='16,7 18,12 18,16 14,16 14,12' fill='%2331A2F2'/%3E%3Cpolygon points='13,24 19,24 16,30' fill='%23F7E26B'/%3E%3Cpolygon points='14,24 18,24 16,28' fill='%23EB8931'/%3E%3C/svg%3E">
 <title>Syndicate Sky 3884</title>
 <style>
 /* ============================================================
@@ -69,7 +70,7 @@
     left: 0;
     width: 100%;
     pointer-events: none;
-    z-index: 10;
+    z-index: 25;
     display: flex;
     justify-content: center;
     padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
@@ -92,6 +93,34 @@
   #lives       { color: var(--pink); }
   #wave        { color: var(--cyan); }
   #power       { color: var(--lime); }
+
+  .hud-btn {
+    pointer-events: auto;
+    background: var(--navy);
+    color: var(--cyan);
+    border: 1px solid var(--sky);
+    border-radius: 3px;
+    padding: 2px 7px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(10px, 2vmin, 12px);
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    transition: all 0.12s;
+  }
+  .hud-btn:hover, .hud-btn:active {
+    background: var(--blue);
+    color: var(--white);
+  }
+  .hud-btn.active {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .hud-btn.muted {
+    border-color: var(--gray);
+    color: var(--gray);
+  }
 
   /* ---- Screens (start / game-over) ---- */
   .screen-overlay {
@@ -191,6 +220,30 @@
     font-size: clamp(11px, 2.4vmin, 13px);
     text-align: center;
   }
+  #victoryScore {
+    color: var(--yellow);
+    font-size: clamp(18px, 4.5vmin, 24px);
+    text-align: center;
+  }
+  #victoryWave {
+    color: var(--cyan);
+    font-size: clamp(12px, 2.6vmin, 14px);
+    text-align: center;
+  }
+  #victoryHighScore {
+    color: var(--lime);
+    font-size: clamp(11px, 2.4vmin, 13px);
+    text-align: center;
+  }
+  .btn-lime {
+    border-color: var(--lime);
+    color: var(--lime);
+  }
+  .btn-lime:hover, .btn-lime:active {
+    background: var(--green);
+    color: var(--white);
+    box-shadow: 0 0 15px rgba(163, 206, 39, 0.5);
+  }
 
   /* Blink animation */
   @keyframes blink {
@@ -239,6 +292,9 @@
     white-space: nowrap;
   }
   .touch-controls-hint.hidden { display: none; }
+  @media (pointer: fine) and (hover: hover) {
+    .touch-controls-hint { display: none !important; }
+  }
 
   /* Compact adjustments for short landscape viewports (e.g. rotated mobile) */
   @media (max-height: 500px) {
@@ -274,7 +330,9 @@
     <span id="score">SCORE: 0</span>
     <span id="lives">LIVES: ♥♥♥</span>
     <span id="wave">WAVE: 1</span>
-    <span id="power">POWER: ◇◇◇◇</span>
+    <span id="power">POWER: ◆◇◇◇</span>
+    <button id="muteBtn" class="hud-btn" type="button" title="Mute / Unmute (M)">SFX</button>
+    <button id="pauseBtn" class="hud-btn" type="button" title="Pause / Resume (P / Esc)">II</button>
   </div>
 </div>
 
@@ -297,9 +355,25 @@
 <div id="gameOver" class="screen-overlay hidden">
   <div class="screen-title" style="color:var(--red); text-shadow: 0 0 20px var(--red), 0 0 40px rgba(190,38,51,0.4);">SYSTEMS OFFLINE</div>
   <div id="finalScore">SCORE: 0</div>
-  <div id="finalWave">WAVES SURVIVED: 0</div>
+  <div id="finalWave">WAVE REACHED: 0</div>
   <div id="highScoreText">HIGH SCORE: 0</div>
   <button id="restartBtn" class="btn btn-red">REBOOT</button>
+</div>
+
+<!-- Pause overlay -->
+<div id="pauseOverlay" class="screen-overlay hidden">
+  <div class="screen-title" style="color:var(--yellow); text-shadow: 0 0 20px var(--yellow), 0 0 40px rgba(247,226,107,0.4);">PAUSED</div>
+  <button id="resumeBtn" class="btn">RESUME</button>
+  <p class="screen-info"><span class="key">P</span> / <span class="key">ESC</span> — RESUME &nbsp;|&nbsp; <span class="key">M</span> — MUTE</p>
+</div>
+
+<!-- Victory screen -->
+<div id="victoryScreen" class="screen-overlay hidden">
+  <div class="screen-title" style="color:var(--lime); text-shadow: 0 0 20px var(--lime), 0 0 40px rgba(163,206,39,0.4);">SYNDICATE DISMANTLED</div>
+  <div id="victoryScore">SCORE: 0</div>
+  <div id="victoryWave">WAVE REACHED: 25</div>
+  <div id="victoryHighScore">HIGH SCORE: 0</div>
+  <button id="victoryRestartBtn" class="btn btn-lime">PLAY AGAIN</button>
 </div>
 
 <!-- Mobile hint -->

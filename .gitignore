@@ -10,3 +10,5 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+package.json
+package-lock.json
