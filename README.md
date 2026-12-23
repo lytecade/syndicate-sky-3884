@@ -4,7 +4,7 @@ A retro-cyberpunk sci-fi space shooter inspired by *1942*, built with HTML5 Canv
 
 ## Overview
 
-Pilot your fighter through 25 escalating waves of hostile corporate fleets rendered in the Arne16 palette with a CRT scanline aesthetic. Chain enemy kills to build score multipliers, collect weapon upgrades, shields, and extra lives, and battle syndicate bosses every fifth wave—culminating in a three-boss finale on Wave 25.
+Pilot your fighter through 25 escalating waves of hostile corporate fleets rendered in the Chasm palette with a CRT scanline aesthetic. Chain enemy kills to build score multipliers, collect weapon upgrades, shields, and extra lives, and battle syndicate bosses every fifth wave—culminating in a three-boss finale on Wave 25.
 
 The game uses a fixed 60Hz simulation loop and a dynamically scaled viewport canvas that adapts cleanly to desktop, mobile portrait, and mobile landscape screens. All sound effects are synthesized locally with the Web Audio API (zero external libraries or audio files), and high scores persist in your browser's `localStorage`.
 
@@ -46,3 +46,9 @@ syndicate-sky-3884/
 | Speed boost | `Shift` | — |
 | Pause / Resume | `P` or `Esc` | HUD Pause button |
 | Mute / Unmute SFX | `M` | HUD Mute button |
+
+## Color Palette
+
+This game strictly uses the **Chasm** palette (22 colors) from [Lospec](https://lospec.com/palette-list/chasm):
+
+`#85daeb`, `#5fc9e7`, `#5fa1e7`, `#5f6ee7`, `#4c60aa`, `#444774`, `#32313b`, `#463c5e`, `#5d4776`, `#855395`, `#ab58a8`, `#ca60ae`, `#f3a787`, `#f5daa7`, `#8dd894`, `#5dc190`, `#4ab9a3`, `#4593a5`, `#5efdf7`, `#ff5dcc`, `#fdfe89`, `#ffffff`

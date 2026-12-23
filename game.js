@@ -7,25 +7,31 @@
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // Arne16 Color Palette (strict — only these 16 colours)
+  // Chasm Color Palette (strict — only these 22 colors)
   // ---------------------------------------------------------------------------
   const C = {
-    black:    '#000000',
-    gray:     '#9D9D9D',
-    white:    '#FFFFFF',
-    red:      '#BE2633',
-    pink:     '#E06F8B',
-    brown:    '#493C2B',
-    ochre:    '#A46422',
-    orange:   '#EB8931',
-    yellow:   '#F7E26B',
-    teal:     '#2F484E',
-    green:    '#44891A',
-    lime:     '#A3CE27',
-    navy:     '#1B2632',
-    blue:     '#005784',
-    sky:      '#31A2F2',
-    cyan:     '#B2DCEF',
+    void:      '#32313b', // darkest charcoal-violet backdrop
+    plum:      '#463c5e', // deep shadow / ship undercarriage
+    midnight:  '#444774', // fuselage / grid indigo
+    violet:    '#5d4776', // armored mid-violet
+    cobalt:    '#4c60aa', // wing base / borders
+    indigo:    '#5f6ee7', // wing panel / electric blue
+    azure:     '#5fa1e7', // highlights / L3 shots
+    sky:       '#5fc9e7', // wing accents / L2 shots
+    ice:       '#85daeb', // nose / HUD cyan
+    aqua:      '#5efdf7', // neon core / shield / L1 shots
+    white:     '#ffffff', // pure specular / flash
+    orchid:    '#855395', // boss inner armor
+    magenta:   '#ab58a8', // shooter / boss hull
+    rose:      '#ca60ae', // basic enemy hull
+    hotPink:   '#ff5dcc', // danger / enemy shots / markers
+    steel:     '#4593a5', // tank armor / turret barrels
+    seafoam:   '#4ab9a3', // zigzag outer hull
+    emerald:   '#5dc190', // healthy HP bar
+    mint:      '#8dd894', // powerup / L4 shots / victory
+    coral:     '#f3a787', // fast enemy / thrusters / warning HP
+    champagne: '#f5daa7', // fast enemy trim / explosion glow
+    yellow:    '#fdfe89', // engine core / combos / life drop
   };
 
   // ---------------------------------------------------------------------------
@@ -1556,7 +1562,7 @@
   }
 
   function spawnExplosion(x, y, big) {
-    const colors = [C.yellow, C.orange, C.red, C.white];
+    const colors = [C.white, C.yellow, C.champagne, C.coral, C.hotPink, C.rose];
     const count = big ? 40 : 15;
     const spread = big ? 10 : 6;
     colors.forEach(c => spawnParticles(x, y, c, count / colors.length, spread));
@@ -1565,7 +1571,7 @@
       radius: big ? 60 : 25,
       maxRadius: big ? 60 : 25,
       progress: 0,
-      color: C.orange,
+      color: C.coral,
     });
   }
 
@@ -1589,7 +1595,7 @@
     if (player.shieldEnergy > 0) {
       player.shieldEnergy = 0;
       player.invincible = 30;
-      spawnParticles(player.x, player.y, C.cyan, 20, 8);
+      spawnParticles(player.x, player.y, C.aqua, 20, 8);
       SFX.playShieldBreak();
       return;
     }
@@ -1734,19 +1740,19 @@
         const bSpeed = -12;
 
         // Center shot
-        bullets.push({ x: player.x, y: player.y - player.h / 2, w: 5, h: 16, vx: 0, vy: bSpeed, color: C.cyan });
+        bullets.push({ x: player.x, y: player.y - player.h / 2, w: 5, h: 16, vx: 0, vy: bSpeed, color: C.aqua });
 
         if (player.powerLevel >= 2) {
           bullets.push({ x: player.x - 14, y: player.y - player.h / 2 + 6, w: 4, h: 12, vx: -0.3, vy: bSpeed, color: C.sky });
           bullets.push({ x: player.x + 14, y: player.y - player.h / 2 + 6, w: 4, h: 12, vx: 0.3, vy: bSpeed, color: C.sky });
         }
         if (player.powerLevel >= 3) {
-          bullets.push({ x: player.x - 22, y: player.y - 8, w: 4, h: 12, vx: -1.2, vy: bSpeed * 0.95, color: C.sky });
-          bullets.push({ x: player.x + 22, y: player.y - 8, w: 4, h: 12, vx: 1.2, vy: bSpeed * 0.95, color: C.sky });
+          bullets.push({ x: player.x - 22, y: player.y - 8, w: 4, h: 12, vx: -1.2, vy: bSpeed * 0.95, color: C.azure });
+          bullets.push({ x: player.x + 22, y: player.y - 8, w: 4, h: 12, vx: 1.2, vy: bSpeed * 0.95, color: C.azure });
         }
         if (player.powerLevel >= 4) {
-          bullets.push({ x: player.x - 30, y: player.y, w: 3, h: 10, vx: -2, vy: bSpeed * 0.85, color: C.lime });
-          bullets.push({ x: player.x + 30, y: player.y, w: 3, h: 10, vx: 2, vy: bSpeed * 0.85, color: C.lime });
+          bullets.push({ x: player.x - 30, y: player.y, w: 3, h: 10, vx: -2, vy: bSpeed * 0.85, color: C.mint });
+          bullets.push({ x: player.x + 30, y: player.y, w: 3, h: 10, vx: 2, vy: bSpeed * 0.85, color: C.mint });
         }
         SFX.playPlayerFire(player.powerLevel);
       }
@@ -1893,7 +1899,7 @@
           hit = true;
           e.hp--;
           e.flashTimer = 4;
-          spawnParticles(b.x, b.y, C.cyan, 4, 3, 10);
+          spawnParticles(b.x, b.y, C.aqua, 4, 3, 10);
           if (e.hp <= 0) {
             const big = e.type === 'boss';
             spawnExplosion(e.x, e.y, big);
@@ -1967,13 +1973,13 @@
           } else {
             player.powerLevel = Math.min(4, player.powerLevel + 1);
           }
-          spawnParticles(p.x, p.y, C.lime, 15, 5);
+          spawnParticles(p.x, p.y, C.mint, 15, 5);
         } else if (p.type === 'life') {
           lives = Math.min(5, lives + 1);
           spawnParticles(p.x, p.y, C.yellow, 15, 5);
         } else if (p.type === 'shield') {
           player.shieldEnergy = 1;
-          spawnParticles(p.x, p.y, C.cyan, 15, 5);
+          spawnParticles(p.x, p.y, C.aqua, 15, 5);
         }
         SFX.playPowerup(p.type);
         return false;
@@ -2029,7 +2035,7 @@
             vx: Math.cos(angle) * spd,
             vy: Math.sin(angle) * spd,
             life,
-            color: C.pink,
+            color: C.hotPink,
           });
         }
       } else if (b.phase === 1) {
@@ -2045,7 +2051,7 @@
           vx: (dx / dist) * spd,
           vy: (dy / dist) * spd,
           life,
-          color: C.red,
+          color: C.rose,
         });
         bossBullets.push({
           x: b.x + 20, y: b.y + b.h / 2,
@@ -2053,7 +2059,7 @@
           vx: (dx / dist) * spd,
           vy: (dy / dist) * spd,
           life,
-          color: C.red,
+          color: C.rose,
         });
       } else {
         // Ring burst
@@ -2067,7 +2073,7 @@
             vx: Math.cos(angle) * spd,
             vy: Math.sin(angle) * spd,
             life,
-            color: C.orange,
+            color: C.coral,
           });
         }
       }
@@ -2099,7 +2105,7 @@
     if (livesEl) livesEl.textContent = 'LIVES: ' + '♥'.repeat(Math.max(0, lives));
     if (waveEl) {
       waveEl.textContent = bossActive ? '⚠ BOSS ⚠' : 'WAVE: ' + wave;
-      waveEl.style.color = bossActive ? C.red : C.cyan;
+      waveEl.style.color = bossActive ? C.hotPink : C.aqua;
     }
     if (powerEl) {
       const pips = [];
@@ -2141,21 +2147,22 @@
 
     const px = player.x, py = player.y;
     const s = 1.2; // scale
+    const boosting = !!(keys['ShiftLeft'] || keys['ShiftRight']);
 
     ctx.save();
     ctx.translate(px, py);
 
-    // Engine glow
-    const flameLen = (12 + Math.random() * 10) * s;
-    const flameW = 6 * s;
-    ctx.fillStyle = C.yellow;
+    // Engine glow (switches to plasma aqua when boosting)
+    const flameLen = ((boosting ? 20 : 12) + Math.random() * (boosting ? 14 : 10)) * s;
+    const flameW = (boosting ? 7.5 : 6) * s;
+    ctx.fillStyle = boosting ? C.aqua : C.yellow;
     ctx.beginPath();
     ctx.moveTo(-flameW, 16 * s);
     ctx.lineTo(flameW, 16 * s);
     ctx.lineTo(0, 16 * s + flameLen);
     ctx.fill();
 
-    ctx.fillStyle = C.orange;
+    ctx.fillStyle = boosting ? C.ice : C.coral;
     ctx.beginPath();
     ctx.moveTo(-flameW * 0.6, 16 * s);
     ctx.lineTo(flameW * 0.6, 16 * s);
@@ -2170,7 +2177,7 @@
     ctx.fill();
 
     // Main fuselage
-    ctx.fillStyle = C.navy;
+    ctx.fillStyle = C.midnight;
     ctx.beginPath();
     ctx.moveTo(0, -24 * s);
     ctx.lineTo(6 * s, -16 * s);
@@ -2180,8 +2187,12 @@
     ctx.closePath();
     ctx.fill();
 
+    // Dorsal fuselage highlight spine
+    ctx.fillStyle = C.azure;
+    ctx.fillRect(-1.5 * s, -19 * s, 3 * s, 33 * s);
+
     // Nose
-    ctx.fillStyle = C.cyan;
+    ctx.fillStyle = C.ice;
     ctx.beginPath();
     ctx.moveTo(0, -28 * s);
     ctx.lineTo(4 * s, -20 * s);
@@ -2194,7 +2205,7 @@
     ctx.fillRect(-1.5 * s, -30 * s, 3 * s, 4 * s);
 
     // Wing left
-    ctx.fillStyle = C.blue;
+    ctx.fillStyle = C.cobalt;
     ctx.beginPath();
     ctx.moveTo(-6 * s, -2 * s);
     ctx.lineTo(-26 * s, 8 * s);
@@ -2214,18 +2225,35 @@
     ctx.closePath();
     ctx.fill();
 
+    // Inner wing panels
+    ctx.fillStyle = C.indigo;
+    ctx.beginPath();
+    ctx.moveTo(-6 * s, 1 * s);
+    ctx.lineTo(-19 * s, 8 * s);
+    ctx.lineTo(-19 * s, 12 * s);
+    ctx.lineTo(-7 * s, 9 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6 * s, 1 * s);
+    ctx.lineTo(19 * s, 8 * s);
+    ctx.lineTo(19 * s, 12 * s);
+    ctx.lineTo(7 * s, 9 * s);
+    ctx.closePath();
+    ctx.fill();
+
     // Wing accents
     ctx.fillStyle = C.sky;
     ctx.fillRect(-24 * s, 10 * s, 16 * s, 2 * s);
     ctx.fillRect(8 * s, 10 * s, 16 * s, 2 * s);
 
-    // Wing tips (red markers)
-    ctx.fillStyle = C.red;
+    // Wing tips (hot pink markers)
+    ctx.fillStyle = C.hotPink;
     ctx.fillRect(-28 * s, 13 * s, 4 * s, 6 * s);
     ctx.fillRect(24 * s, 13 * s, 4 * s, 6 * s);
 
     // Cockpit
-    ctx.fillStyle = C.sky;
+    ctx.fillStyle = C.aqua;
     ctx.beginPath();
     ctx.moveTo(0, -18 * s);
     ctx.lineTo(4 * s, -10 * s);
@@ -2240,23 +2268,30 @@
     ctx.fillRect(-1 * s, -12 * s, 2 * s, 4 * s);
 
     // Side engine pods
-    ctx.fillStyle = C.navy;
+    ctx.fillStyle = C.plum;
     ctx.fillRect(-20 * s, 6 * s, 6 * s, 10 * s);
     ctx.fillRect(14 * s, 6 * s, 6 * s, 10 * s);
 
     // Engine glow on pods
-    ctx.fillStyle = C.orange;
+    ctx.fillStyle = boosting ? C.aqua : C.coral;
     ctx.fillRect(-19 * s, 14 * s, 4 * s, 3 * s);
     ctx.fillRect(15 * s, 14 * s, 4 * s, 3 * s);
 
     // Shield effect
     if (player.shieldEnergy > 0) {
-      const alpha = 0.3 + Math.sin(Date.now() / 150) * 0.15;
-      ctx.strokeStyle = C.cyan;
+      const alpha = 0.35 + Math.sin(Date.now() / 150) * 0.15;
+      ctx.strokeStyle = C.aqua;
       ctx.lineWidth = 2;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.arc(0, 0, 32 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = C.ice;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = alpha * 0.65;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28 * s, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
@@ -2292,8 +2327,8 @@
   }
 
   function drawEnemyBasic(e, flash) {
-    const col = flash ? C.white : C.red;
-    const col2 = flash ? C.yellow : C.navy;
+    const col = flash ? C.white : C.rose;
+    const col2 = flash ? C.yellow : C.violet;
     // Body
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -2304,6 +2339,9 @@
     ctx.lineTo(-14, -8);
     ctx.closePath();
     ctx.fill();
+    // Dorsal ridge
+    ctx.fillStyle = flash ? C.white : C.magenta;
+    ctx.fillRect(-5, -13, 10, 16);
     // Wings
     ctx.fillStyle = col2;
     ctx.fillRect(-18, -2, 8, 12);
@@ -2312,13 +2350,13 @@
     ctx.fillStyle = C.yellow;
     ctx.fillRect(-3, -6, 6, 4);
     // Engine
-    ctx.fillStyle = C.orange;
+    ctx.fillStyle = C.coral;
     ctx.fillRect(-4, -18, 3, 4);
     ctx.fillRect(1, -18, 3, 4);
   }
 
   function drawEnemyFast(e, flash) {
-    const col = flash ? C.white : C.orange;
+    const col = flash ? C.white : C.coral;
     // Sleek body
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -2329,18 +2367,21 @@
     ctx.lineTo(-12, 0);
     ctx.closePath();
     ctx.fill();
+    // Dorsal stripe
+    ctx.fillStyle = flash ? C.white : C.champagne;
+    ctx.fillRect(-4, -12, 8, 18);
     // Accent
     ctx.fillStyle = C.yellow;
     ctx.fillRect(-2, -10, 4, 8);
     // Wing markers
-    ctx.fillStyle = C.red;
+    ctx.fillStyle = C.hotPink;
     ctx.fillRect(-14, -4, 3, 6);
     ctx.fillRect(11, -4, 3, 6);
   }
 
   function drawEnemyTank(e, flash) {
-    const col = flash ? C.white : C.brown;
-    const col2 = flash ? C.yellow : C.teal;
+    const col = flash ? C.white : C.violet;
+    const col2 = flash ? C.yellow : C.steel;
     // Heavy body
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -2353,30 +2394,33 @@
     ctx.lineTo(-22, 6);
     ctx.closePath();
     ctx.fill();
+    // Inner bevel
+    ctx.fillStyle = flash ? C.white : C.orchid;
+    ctx.fillRect(-12, -12, 24, 22);
     // Armor plates
     ctx.fillStyle = col2;
     ctx.fillRect(-16, -2, 12, 10);
     ctx.fillRect(4, -2, 12, 10);
     // Core
-    ctx.fillStyle = C.red;
+    ctx.fillStyle = C.hotPink;
     ctx.fillRect(-4, -10, 8, 6);
     ctx.fillStyle = C.yellow;
     ctx.fillRect(-2, -8, 4, 2);
     // HP bar
     if (e.maxHp > 1) {
       const hpRatio = Math.max(0, Math.min(1, e.hp / e.maxHp));
-      ctx.fillStyle = C.black;
+      ctx.fillStyle = C.void;
       ctx.fillRect(-20, -24, 40, 4);
-      ctx.fillStyle = hpRatio > 0.5 ? C.green : (hpRatio > 0.25 ? C.orange : C.red);
+      ctx.fillStyle = hpRatio > 0.5 ? C.emerald : (hpRatio > 0.25 ? C.coral : C.hotPink);
       ctx.fillRect(-20, -24, 40 * hpRatio, 4);
-      ctx.strokeStyle = C.gray;
+      ctx.strokeStyle = C.ice;
       ctx.lineWidth = 1;
       ctx.strokeRect(-20, -24, 40, 4);
     }
   }
 
   function drawEnemyShooter(e, flash) {
-    const col = flash ? C.white : C.pink;
+    const col = flash ? C.white : C.magenta;
     // Body
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -2388,11 +2432,14 @@
     ctx.closePath();
     ctx.fill();
     // Cannons
-    ctx.fillStyle = C.teal;
+    ctx.fillStyle = C.plum;
     ctx.fillRect(-22, 2, 6, 14);
     ctx.fillRect(16, 2, 6, 14);
+    ctx.fillStyle = C.steel;
+    ctx.fillRect(-20, 4, 2, 10);
+    ctx.fillRect(18, 4, 2, 10);
     // Cannon tips
-    ctx.fillStyle = C.red;
+    ctx.fillStyle = C.hotPink;
     ctx.fillRect(-23, 12, 4, 5);
     ctx.fillRect(19, 12, 4, 5);
     // Eye
@@ -2400,14 +2447,14 @@
     ctx.beginPath();
     ctx.arc(0, -4, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = C.black;
+    ctx.fillStyle = C.void;
     ctx.beginPath();
     ctx.arc(0, -3, 2, 0, Math.PI * 2);
     ctx.fill();
   }
 
   function drawEnemyZigzag(e, flash) {
-    const col = flash ? C.white : C.ochre;
+    const col = flash ? C.white : C.seafoam;
     // Diamond body
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -2417,8 +2464,11 @@
     ctx.lineTo(-16, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = C.steel;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     // Inner
-    ctx.fillStyle = C.yellow;
+    ctx.fillStyle = C.mint;
     ctx.beginPath();
     ctx.moveTo(0, 8);
     ctx.lineTo(8, 0);
@@ -2427,14 +2477,13 @@
     ctx.closePath();
     ctx.fill();
     // Center dot
-    ctx.fillStyle = C.red;
+    ctx.fillStyle = C.yellow;
     ctx.fillRect(-2, -2, 4, 4);
   }
 
   function drawBoss(b) {
-    const s = 1;
-    const col = b.flashTimer > 0 ? C.white : C.red;
-    const col2 = b.flashTimer > 0 ? C.yellow : C.navy;
+    const col = b.flashTimer > 0 ? C.white : C.magenta;
+    const col2 = b.flashTimer > 0 ? C.yellow : C.plum;
 
     // Main hull
     ctx.fillStyle = col;
@@ -2449,6 +2498,29 @@
     ctx.closePath();
     ctx.fill();
 
+    // Armor bevel layer
+    ctx.fillStyle = b.flashTimer > 0 ? C.white : C.orchid;
+    ctx.beginPath();
+    ctx.moveTo(0, -b.h * 0.42);
+    ctx.lineTo(b.w * 0.42, -b.h * 0.16);
+    ctx.lineTo(b.w * 0.42, b.h * 0.16);
+    ctx.lineTo(b.w * 0.28, b.h * 0.42);
+    ctx.lineTo(-b.w * 0.28, b.h * 0.42);
+    ctx.lineTo(-b.w * 0.42, b.h * 0.16);
+    ctx.lineTo(-b.w * 0.42, -b.h * 0.16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Structural ribs
+    ctx.strokeStyle = C.rose;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-b.w * 0.35, -b.h * 0.18);
+    ctx.lineTo(b.w * 0.35, -b.h * 0.18);
+    ctx.moveTo(-b.w * 0.35, b.h * 0.18);
+    ctx.lineTo(b.w * 0.35, b.h * 0.18);
+    ctx.stroke();
+
     // Inner hull
     ctx.fillStyle = col2;
     ctx.beginPath();
@@ -2460,10 +2532,15 @@
     ctx.closePath();
     ctx.fill();
 
-    // Core
+    // Pulsing Core
+    const corePulse = 1 + Math.sin(Date.now() * 0.01) * 0.12;
+    ctx.fillStyle = C.hotPink;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14 * corePulse, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = C.yellow;
     ctx.beginPath();
-    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = C.white;
     ctx.beginPath();
@@ -2471,20 +2548,25 @@
     ctx.fill();
 
     // Wing guns
-    ctx.fillStyle = C.teal;
+    ctx.fillStyle = C.steel;
     ctx.fillRect(-b.w / 2 - 8, -b.h / 4, 12, 10);
     ctx.fillRect(b.w / 2 - 4, -b.h / 4, 12, 10);
     ctx.fillRect(-b.w / 2 - 8, b.h / 4 - 2, 12, 10);
     ctx.fillRect(b.w / 2 - 4, b.h / 4 - 2, 12, 10);
+    ctx.fillStyle = C.aqua;
+    ctx.fillRect(-b.w / 2 - 8, -b.h / 4 + 3, 4, 4);
+    ctx.fillRect(b.w / 2 + 4, -b.h / 4 + 3, 4, 4);
+    ctx.fillRect(-b.w / 2 - 8, b.h / 4 + 1, 4, 4);
+    ctx.fillRect(b.w / 2 + 4, b.h / 4 + 1, 4, 4);
 
     // HP bar
     const hpRatio = b.hp / b.maxHp;
     const barW = 100;
-    ctx.fillStyle = C.black;
+    ctx.fillStyle = C.void;
     ctx.fillRect(-barW / 2, -b.h / 2 - 16, barW, 6);
-    ctx.fillStyle = hpRatio > 0.5 ? C.green : (hpRatio > 0.25 ? C.orange : C.red);
+    ctx.fillStyle = hpRatio > 0.5 ? C.emerald : (hpRatio > 0.25 ? C.coral : C.hotPink);
     ctx.fillRect(-barW / 2, -b.h / 2 - 16, barW * hpRatio, 6);
-    ctx.strokeStyle = C.gray;
+    ctx.strokeStyle = C.ice;
     ctx.lineWidth = 1;
     ctx.strokeRect(-barW / 2, -b.h / 2 - 16, barW, 6);
   }
@@ -2494,8 +2576,8 @@
   // ---------------------------------------------------------------------------
   function drawBullet(b) {
     ctx.save();
-    ctx.fillStyle = b.color || C.cyan;
-    ctx.shadowColor = b.color || C.cyan;
+    ctx.fillStyle = b.color || C.aqua;
+    ctx.shadowColor = b.color || C.aqua;
     ctx.shadowBlur = 8;
 
     // Elongated bullet with glow
@@ -2512,7 +2594,7 @@
 
   function drawBossBullet(b) {
     ctx.save();
-    const color = b.color || C.pink;
+    const color = b.color || C.hotPink;
     ctx.fillStyle = color;
     ctx.shadowColor = color;
     ctx.shadowBlur = 10;
@@ -2542,9 +2624,9 @@
     ctx.translate(p.x, p.y);
 
     let color, label;
-    if (p.type === 'power') { color = C.lime; label = 'P'; }
+    if (p.type === 'power') { color = C.mint; label = 'P'; }
     else if (p.type === 'life') { color = C.yellow; label = '♥'; }
-    else { color = C.cyan; label = 'S'; }
+    else { color = C.aqua; label = 'S'; }
 
     // Outer glow
     ctx.fillStyle = color;
@@ -2566,7 +2648,7 @@
     ctx.fill();
 
     // Label
-    ctx.fillStyle = C.black;
+    ctx.fillStyle = C.void;
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2603,8 +2685,8 @@
       const a = leftTouch.alpha;
 
       // Outer base ring
-      ctx.fillStyle = C.navy;
-      ctx.globalAlpha = 0.22 * a;
+      ctx.fillStyle = C.plum;
+      ctx.globalAlpha = 0.26 * a;
       ctx.beginPath();
       ctx.arc(ox, oy, STICK_MAX_RADIUS, 0, Math.PI * 2);
       ctx.fill();
@@ -2617,15 +2699,15 @@
       ctx.stroke();
 
       // Inner guide ring
-      ctx.strokeStyle = C.blue;
+      ctx.strokeStyle = C.indigo;
       ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.22 * a;
+      ctx.globalAlpha = 0.26 * a;
       ctx.beginPath();
       ctx.arc(ox, oy, STICK_MAX_RADIUS * 0.55, 0, Math.PI * 2);
       ctx.stroke();
 
       // Cardinal direction ticks
-      ctx.strokeStyle = C.cyan;
+      ctx.strokeStyle = C.aqua;
       ctx.lineWidth = 1.5;
       ctx.globalAlpha = 0.3 * a;
       const tickIn = STICK_MAX_RADIUS * 0.78;
@@ -2646,7 +2728,7 @@
       ctx.fill();
 
       // Vector shaft from origin to thumb knob
-      ctx.strokeStyle = C.cyan;
+      ctx.strokeStyle = C.aqua;
       ctx.lineWidth = 2.5;
       ctx.globalAlpha = 0.35 * a;
       ctx.beginPath();
@@ -2661,13 +2743,13 @@
       ctx.arc(kx, ky, STICK_KNOB_RADIUS, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = C.cyan;
+      ctx.fillStyle = C.aqua;
       ctx.globalAlpha = 0.45 * a;
       ctx.beginPath();
       ctx.arc(kx, ky, STICK_KNOB_RADIUS * 0.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = C.cyan;
+      ctx.strokeStyle = C.aqua;
       ctx.lineWidth = 2;
       ctx.globalAlpha = 0.58 * a;
       ctx.beginPath();
@@ -2683,7 +2765,7 @@
 
       // Expanding ripple pulse ring
       const pulseRadius = FIRE_BTN_RADIUS * (0.85 + rightTouch.pulse * 0.55);
-      ctx.strokeStyle = C.orange;
+      ctx.strokeStyle = C.coral;
       ctx.lineWidth = 2;
       ctx.globalAlpha = 0.35 * (1 - rightTouch.pulse) * a;
       ctx.beginPath();
@@ -2691,13 +2773,13 @@
       ctx.stroke();
 
       // Outer button housing ring
-      ctx.fillStyle = C.navy;
-      ctx.globalAlpha = 0.24 * a;
+      ctx.fillStyle = C.plum;
+      ctx.globalAlpha = 0.28 * a;
       ctx.beginPath();
       ctx.arc(fx, fy, FIRE_BTN_RADIUS, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = C.pink;
+      ctx.strokeStyle = C.hotPink;
       ctx.lineWidth = 2.5;
       ctx.globalAlpha = 0.45 * a;
       ctx.beginPath();
@@ -2706,7 +2788,7 @@
 
       // Inner tactile pad
       const padRadius = rightTouch.active ? 22 : 24;
-      ctx.fillStyle = C.red;
+      ctx.fillStyle = C.rose;
       ctx.globalAlpha = 0.32 * a;
       ctx.beginPath();
       ctx.arc(fx, fy, padRadius, 0, Math.PI * 2);
@@ -2720,7 +2802,7 @@
       ctx.stroke();
 
       // Inner core
-      ctx.fillStyle = C.orange;
+      ctx.fillStyle = C.coral;
       ctx.globalAlpha = 0.4 * a;
       ctx.beginPath();
       ctx.arc(fx, fy, 11, 0, Math.PI * 2);
@@ -2765,12 +2847,12 @@
     }
 
     // Background
-    ctx.fillStyle = C.black;
+    ctx.fillStyle = C.void;
     ctx.fillRect(0, 0, CW, CH);
 
     // Cyberpunk grid
-    ctx.globalAlpha = 0.12;
-    ctx.strokeStyle = C.blue;
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = C.midnight;
     ctx.lineWidth = 1;
     gridLines.forEach(g => {
       ctx.beginPath();
@@ -2786,26 +2868,38 @@
     }
     ctx.globalAlpha = 1;
 
-    // Starfield
-    stars.forEach(s => {
-      const alpha = 0.3 + s.brightness * 0.7;
+    // 4-tier synth-twilight starfield
+    stars.forEach((s, idx) => {
+      const alpha = 0.35 + s.brightness * 0.65;
       ctx.globalAlpha = alpha;
       if (s.speed > 1.8) {
         ctx.fillStyle = C.white;
-      } else if (s.speed > 1.0) {
-        ctx.fillStyle = C.cyan;
+      } else if (s.speed > 1.35) {
+        ctx.fillStyle = C.aqua;
+      } else if (s.speed > 0.9) {
+        ctx.fillStyle = C.ice;
       } else {
-        ctx.fillStyle = C.gray;
+        ctx.fillStyle = idx % 11 === 0 ? C.hotPink : C.violet;
       }
       ctx.fillRect(s.x, s.y, s.size, s.size);
     });
     ctx.globalAlpha = 1;
 
-    // Side borders (cyberpunk accent lines)
-    ctx.strokeStyle = C.sky;
+    // Double-layered arena border with corner ticks
+    ctx.strokeStyle = C.indigo;
     ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.4;
+    ctx.globalAlpha = 0.45;
     ctx.strokeRect(8, 8, CW - 16, CH - 16);
+    const cLen = 22;
+    ctx.strokeStyle = C.aqua;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(8, 8 + cLen); ctx.lineTo(8, 8); ctx.lineTo(8 + cLen, 8);
+    ctx.moveTo(CW - 8 - cLen, 8); ctx.lineTo(CW - 8, 8); ctx.lineTo(CW - 8, 8 + cLen);
+    ctx.moveTo(8, CH - 8 - cLen); ctx.lineTo(8, CH - 8); ctx.lineTo(8 + cLen, CH - 8);
+    ctx.moveTo(CW - 8 - cLen, CH - 8); ctx.lineTo(CW - 8, CH - 8); ctx.lineTo(CW - 8, CH - 8 - cLen);
+    ctx.stroke();
     ctx.globalAlpha = 1;
 
     if (state === 'playing' || state === 'paused' || state === 'gameover' || state === 'victory') {
@@ -2816,7 +2910,7 @@
       bullets.forEach(b => drawBullet(b));
 
       // Enemy bullets
-      enemyBullets.forEach(b => drawBullet({ ...b, color: C.red }));
+      enemyBullets.forEach(b => drawBullet({ ...b, color: C.hotPink }));
 
       // Boss bullets
       bossBullets.forEach(b => drawBossBullet(b));
@@ -2827,18 +2921,24 @@
       // Player
       if (state === 'playing' || state === 'paused' || state === 'victory') drawPlayer();
 
-      // Explosions
+      // Explosions with crisp shockwave ring
       explosions.forEach(e => {
         const progress = e.progress;
         const radius = e.maxRadius * progress;
         const alpha = Math.max(0, Math.min(1, 1 - progress));
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * 0.65;
         ctx.fillStyle = e.color;
         ctx.shadowColor = e.color;
         ctx.shadowBlur = 15;
         ctx.beginPath();
         ctx.arc(e.x, e.y, radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = C.champagne;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, radius * 1.08, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       });
@@ -2856,8 +2956,8 @@
       // Wave transition text
       if ((state === 'playing' || state === 'paused') && waveDelay > 0 && waveDelay < 70) {
         ctx.globalAlpha = Math.min(1, waveDelay / 15, (70 - waveDelay) / 15);
-        ctx.fillStyle = bossDefeatedBanner ? C.lime : C.yellow;
-        ctx.shadowColor = bossDefeatedBanner ? C.lime : C.yellow;
+        ctx.fillStyle = bossDefeatedBanner ? C.mint : C.yellow;
+        ctx.shadowColor = bossDefeatedBanner ? C.mint : C.yellow;
         ctx.shadowBlur = 10;
         ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
@@ -2867,8 +2967,8 @@
         if (!bossActive) {
           if (wave % 5 === 0 && !bossSpawnedForWave) {
             const bossCount = getBossCountForWave(wave);
-            ctx.fillStyle = C.red;
-            ctx.shadowColor = C.red;
+            ctx.fillStyle = C.hotPink;
+            ctx.shadowColor = C.hotPink;
             ctx.font = 'bold 20px monospace';
             const bossText = bossCount > 1
               ? '⚠ ' + bossCount + ' BOSSES INCOMING ⚠'
@@ -2876,8 +2976,8 @@
             ctx.fillText(bossText, CW / 2, CH / 2 + 10);
           } else if (wave < MAX_WAVE || !bossSpawnedForWave) {
             const nextWave = wave < MAX_WAVE ? wave + 1 : MAX_WAVE;
-            ctx.fillStyle = C.cyan;
-            ctx.shadowColor = C.cyan;
+            ctx.fillStyle = C.aqua;
+            ctx.shadowColor = C.aqua;
             ctx.font = '20px monospace';
             ctx.fillText('WAVE ' + nextWave + ' INCOMING', CW / 2, CH / 2 + 10);
           }

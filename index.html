@@ -3,35 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpolygon points='16,2 19,10 19,24 13,24 13,10' fill='%231B2632'/%3E%3Cpolygon points='16,1 18,7 14,7' fill='%23B2DCEF'/%3E%3Crect x='15' y='0' width='2' height='3' fill='%23FFFFFF'/%3E%3Cpolygon points='13,14 4,21 4,25 12,23 13,20' fill='%23005784'/%3E%3Cpolygon points='19,14 28,21 28,25 20,23 19,20' fill='%23005784'/%3E%3Crect x='4' y='23' width='3' height='3' fill='%23BE2633'/%3E%3Crect x='25' y='23' width='3' height='3' fill='%23BE2633'/%3E%3Cpolygon points='16,7 18,12 18,16 14,16 14,12' fill='%2331A2F2'/%3E%3Cpolygon points='13,24 19,24 16,30' fill='%23F7E26B'/%3E%3Cpolygon points='14,24 18,24 16,28' fill='%23EB8931'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2332313b'/%3E%3Cpolygon points='16,2 19,10 19,24 13,24 13,10' fill='%23444774'/%3E%3Cpolygon points='16,1 18,7 14,7' fill='%2385daeb'/%3E%3Crect x='15' y='0' width='2' height='3' fill='%23ffffff'/%3E%3Cpolygon points='13,14 4,21 4,25 12,23 13,20' fill='%234c60aa'/%3E%3Cpolygon points='19,14 28,21 28,25 20,23 19,20' fill='%234c60aa'/%3E%3Crect x='4' y='23' width='3' height='3' fill='%23ff5dcc'/%3E%3Crect x='25' y='23' width='3' height='3' fill='%23ff5dcc'/%3E%3Cpolygon points='16,7 18,12 18,16 14,16 14,12' fill='%235efdf7'/%3E%3Cpolygon points='13,24 19,24 16,30' fill='%23fdfe89'/%3E%3Cpolygon points='14,24 18,24 16,28' fill='%23f3a787'/%3E%3C/svg%3E">
 <title>Syndicate Sky 3884</title>
 <style>
 /* ============================================================
    Syndicate Sky 3884 — Cyberpunk Arcade Shooter
-   Arne16 palette only:
-   #000000 #9D9D9D #FFFFFF #BE2633 #E06F8B
-   #493C2B #A46422 #EB8931 #F7E26B #2F484E
-   #44891A #A3CE27 #1B2632 #005784 #31A2F2 #B2DCEF
+   Chasm palette (strict — only these 22 colors):
+   #85daeb #5fc9e7 #5fa1e7 #5f6ee7 #4c60aa #444774
+   #32313b #463c5e #5d4776 #855395 #ab58a8 #ca60ae
+   #f3a787 #f5daa7 #8dd894 #5dc190 #4ab9a3 #4593a5
+   #5efdf7 #ff5dcc #fdfe89 #ffffff
    ============================================================ */
 
   /* Palette CSS variables */
   :root {
-    --black: #000000;
-    --gray:  #9D9D9D;
-    --white: #FFFFFF;
-    --red:   #BE2633;
-    --pink:  #E06F8B;
-    --brown: #493C2B;
-    --ochre: #A46422;
-    --orange:#EB8931;
-    --yellow:#F7E26B;
-    --teal:  #2F484E;
-    --green: #44891A;
-    --lime:  #A3CE27;
-    --navy:  #1B2632;
-    --blue:  #005784;
-    --sky:   #31A2F2;
-    --cyan:  #B2DCEF;
+    --void:      #32313b;
+    --plum:      #463c5e;
+    --midnight:  #444774;
+    --violet:    #5d4776;
+    --cobalt:    #4c60aa;
+    --indigo:    #5f6ee7;
+    --azure:     #5fa1e7;
+    --sky:       #5fc9e7;
+    --ice:       #85daeb;
+    --aqua:      #5efdf7;
+    --white:     #ffffff;
+    --orchid:    #855395;
+    --magenta:   #ab58a8;
+    --rose:      #ca60ae;
+    --pink:      #ff5dcc;
+    --steel:     #4593a5;
+    --seafoam:   #4ab9a3;
+    --emerald:   #5dc190;
+    --mint:      #8dd894;
+    --coral:     #f3a787;
+    --champagne: #f5daa7;
+    --yellow:    #fdfe89;
   }
 
   /* ---- Reset ---- */
@@ -39,7 +46,7 @@
 
   /* ---- Body ---- */
   body {
-    background: var(--black);
+    background: var(--void);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -59,8 +66,8 @@
     display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    border: 2px solid var(--blue);
-    box-shadow: 0 0 20px rgba(49, 162, 242, 0.25), 0 0 60px rgba(49, 162, 242, 0.1);
+    border: 2px solid var(--indigo);
+    box-shadow: 0 0 20px rgba(95, 201, 231, 0.25), 0 0 60px rgba(94, 253, 247, 0.12);
   }
 
   /* ---- HUD overlay ---- */
@@ -78,12 +85,12 @@
   #hud-inner {
     display: flex;
     gap: clamp(8px, 2.5vmin, 20px);
-    background: rgba(27, 38, 50, 0.85);
-    border: 1px solid var(--blue);
+    background: rgba(70, 60, 94, 0.88);
+    border: 1px solid var(--indigo);
     border-radius: 4px;
     padding: clamp(4px, 1vmin, 6px) clamp(10px, 2.5vmin, 16px);
     font-size: clamp(11px, 2.2vmin, 14px);
-    color: var(--cyan);
+    color: var(--ice);
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
@@ -91,13 +98,13 @@
   }
   #score       { color: var(--yellow); font-weight: bold; font-size: clamp(12px, 2.5vmin, 15px); }
   #lives       { color: var(--pink); }
-  #wave        { color: var(--cyan); }
-  #power       { color: var(--lime); }
+  #wave        { color: var(--aqua); }
+  #power       { color: var(--mint); }
 
   .hud-btn {
     pointer-events: auto;
-    background: var(--navy);
-    color: var(--cyan);
+    background: var(--midnight);
+    color: var(--ice);
     border: 1px solid var(--sky);
     border-radius: 3px;
     padding: 2px 7px;
@@ -110,7 +117,7 @@
     transition: all 0.12s;
   }
   .hud-btn:hover, .hud-btn:active {
-    background: var(--blue);
+    background: var(--cobalt);
     color: var(--white);
   }
   .hud-btn.active {
@@ -118,8 +125,8 @@
     color: var(--yellow);
   }
   .hud-btn.muted {
-    border-color: var(--gray);
-    color: var(--gray);
+    border-color: var(--orchid);
+    color: var(--orchid);
   }
 
   /* ---- Screens (start / game-over) ---- */
@@ -131,7 +138,7 @@
     align-items: center;
     justify-content: center;
     z-index: 20;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(50, 49, 59, 0.78);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
     gap: clamp(6px, 2vmin, 12px);
@@ -145,8 +152,8 @@
   .screen-title {
     font-size: clamp(22px, 7vmin, 52px);
     font-weight: bold;
-    color: var(--cyan);
-    text-shadow: 0 0 20px var(--sky), 0 0 40px rgba(49, 162, 242, 0.4);
+    color: var(--aqua);
+    text-shadow: 0 0 20px var(--sky), 0 0 40px rgba(94, 253, 247, 0.4);
     letter-spacing: 4px;
     text-align: center;
   }
@@ -157,15 +164,15 @@
     text-transform: uppercase;
   }
   .screen-info {
-    color: var(--gray);
+    color: var(--champagne);
     font-size: clamp(10px, 2.2vmin, 14px);
     text-align: center;
     line-height: 1.6;
     max-width: 92vw;
   }
   .screen-info .key {
-    color: var(--cyan);
-    border: 1px solid var(--blue);
+    color: var(--aqua);
+    border: 1px solid var(--indigo);
     padding: 1px 6px;
     border-radius: 3px;
     font-size: clamp(10px, 2vmin, 12px);
@@ -177,8 +184,8 @@
 
   .btn {
     pointer-events: auto;
-    background: var(--navy);
-    color: var(--cyan);
+    background: var(--midnight);
+    color: var(--aqua);
     border: 2px solid var(--sky);
     padding: clamp(8px, 2vmin, 12px) clamp(20px, 5vmin, 32px);
     font-family: 'Courier New', monospace;
@@ -191,18 +198,18 @@
     border-radius: 4px;
   }
   .btn:hover, .btn:active {
-    background: var(--blue);
+    background: var(--cobalt);
     color: var(--white);
-    box-shadow: 0 0 15px rgba(49, 162, 242, 0.5);
+    box-shadow: 0 0 15px rgba(94, 253, 247, 0.45);
   }
   .btn-red {
-    border-color: var(--red);
+    border-color: var(--pink);
     color: var(--pink);
   }
   .btn-red:hover, .btn-red:active {
-    background: var(--red);
+    background: var(--rose);
     color: var(--white);
-    box-shadow: 0 0 15px rgba(190, 38, 51, 0.5);
+    box-shadow: 0 0 15px rgba(255, 93, 204, 0.45);
   }
 
   #finalScore {
@@ -216,7 +223,7 @@
     text-align: center;
   }
   #highScoreText {
-    color: var(--lime);
+    color: var(--mint);
     font-size: clamp(11px, 2.4vmin, 13px);
     text-align: center;
   }
@@ -226,23 +233,23 @@
     text-align: center;
   }
   #victoryWave {
-    color: var(--cyan);
+    color: var(--ice);
     font-size: clamp(12px, 2.6vmin, 14px);
     text-align: center;
   }
   #victoryHighScore {
-    color: var(--lime);
+    color: var(--mint);
     font-size: clamp(11px, 2.4vmin, 13px);
     text-align: center;
   }
   .btn-lime {
-    border-color: var(--lime);
-    color: var(--lime);
+    border-color: var(--mint);
+    color: var(--mint);
   }
   .btn-lime:hover, .btn-lime:active {
-    background: var(--green);
-    color: var(--white);
-    box-shadow: 0 0 15px rgba(163, 206, 39, 0.5);
+    background: var(--emerald);
+    color: var(--void);
+    box-shadow: 0 0 15px rgba(141, 216, 148, 0.45);
   }
 
   /* Blink animation */
@@ -254,11 +261,11 @@
 
   /* Glitch effect for title */
   @keyframes glitch {
-    0%   { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); }
-    25%  { text-shadow: -2px 0 var(--red), 2px 0 var(--cyan); }
-    50%  { text-shadow: 1px 2px var(--red), -1px -2px var(--cyan); }
-    75%  { text-shadow: -1px 1px var(--red), 1px -1px var(--cyan); }
-    100% { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); }
+    0%   { text-shadow: 2px 0 var(--pink), -2px 0 var(--aqua); }
+    25%  { text-shadow: -2px 0 var(--pink), 2px 0 var(--aqua); }
+    50%  { text-shadow: 1px 2px var(--pink), -1px -2px var(--aqua); }
+    75%  { text-shadow: -1px 1px var(--pink), 1px -1px var(--aqua); }
+    100% { text-shadow: 2px 0 var(--pink), -2px 0 var(--aqua); }
   }
   .glitch { animation: glitch 3s infinite; }
 
@@ -272,8 +279,8 @@
       to bottom,
       transparent,
       transparent 2px,
-      rgba(0, 0, 0, 0.08) 2px,
-      rgba(0, 0, 0, 0.08) 4px
+      rgba(50, 49, 59, 0.12) 2px,
+      rgba(50, 49, 59, 0.12) 4px
     );
   }
 
@@ -283,7 +290,7 @@
     bottom: max(10px, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    color: var(--gray);
+    color: var(--ice);
     font-size: clamp(10px, 2vmin, 12px);
     opacity: 0.6;
     pointer-events: none;
@@ -353,7 +360,7 @@
 
 <!-- Game-over screen -->
 <div id="gameOver" class="screen-overlay hidden">
-  <div class="screen-title" style="color:var(--red); text-shadow: 0 0 20px var(--red), 0 0 40px rgba(190,38,51,0.4);">SYSTEMS OFFLINE</div>
+  <div class="screen-title" style="color:var(--pink); text-shadow: 0 0 20px var(--pink), 0 0 40px rgba(255,93,204,0.45);">SYSTEMS OFFLINE</div>
   <div id="finalScore">SCORE: 0</div>
   <div id="finalWave">WAVE REACHED: 0</div>
   <div id="highScoreText">HIGH SCORE: 0</div>
@@ -362,14 +369,14 @@
 
 <!-- Pause overlay -->
 <div id="pauseOverlay" class="screen-overlay hidden">
-  <div class="screen-title" style="color:var(--yellow); text-shadow: 0 0 20px var(--yellow), 0 0 40px rgba(247,226,107,0.4);">PAUSED</div>
+  <div class="screen-title" style="color:var(--yellow); text-shadow: 0 0 20px var(--yellow), 0 0 40px rgba(253,254,137,0.4);">PAUSED</div>
   <button id="resumeBtn" class="btn">RESUME</button>
   <p class="screen-info"><span class="key">P</span> / <span class="key">ESC</span> — RESUME &nbsp;|&nbsp; <span class="key">M</span> — MUTE</p>
 </div>
 
 <!-- Victory screen -->
 <div id="victoryScreen" class="screen-overlay hidden">
-  <div class="screen-title" style="color:var(--lime); text-shadow: 0 0 20px var(--lime), 0 0 40px rgba(163,206,39,0.4);">SYNDICATE DISMANTLED</div>
+  <div class="screen-title" style="color:var(--mint); text-shadow: 0 0 20px var(--mint), 0 0 40px rgba(141,216,148,0.45);">SYNDICATE DISMANTLED</div>
   <div id="victoryScore">SCORE: 0</div>
   <div id="victoryWave">WAVE REACHED: 25</div>
   <div id="victoryHighScore">HIGH SCORE: 0</div>
