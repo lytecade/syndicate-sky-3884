@@ -1047,11 +1047,19 @@
     CW = newCW;
     CH = newCH;
 
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(CW * dpr);
-    canvas.height = Math.round(CH * dpr);
     canvas.style.width = displayW + 'px';
     canvas.style.height = displayH + 'px';
+
+    const cssContentW = canvas.clientWidth || Math.max(1, displayW - 4);
+    const cssContentH = canvas.clientHeight || Math.max(1, displayH - 4);
+    const MAX_CANVAS_PIXELS = 8000000;
+    const rawDpr = Math.min(window.devicePixelRatio || 1, 3);
+    const areaAtRawDpr = cssContentW * cssContentH * rawDpr * rawDpr;
+    dpr = areaAtRawDpr > MAX_CANVAS_PIXELS
+      ? Math.sqrt(MAX_CANVAS_PIXELS / (cssContentW * cssContentH))
+      : rawDpr;
+    canvas.width = Math.max(1, Math.round(cssContentW * dpr));
+    canvas.height = Math.max(1, Math.round(cssContentH * dpr));
 
     if (initialized && (oldCW !== newCW || oldCH !== newCH)) {
       remapEntities(oldCW, oldCH, newCW, newCH);
@@ -2951,7 +2959,7 @@
   // Main draw
   // ---------------------------------------------------------------------------
   function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(canvas.width / CW, 0, 0, canvas.height / CH, 0, 0);
     ctx.save();
 
     // Screen shake
