@@ -49,6 +49,10 @@
   // ---------------------------------------------------------------------------
   let canvas, ctx;
   let hudEl, scoreEl, livesEl, waveEl, powerEl, hudInnerEl, touchHintEl;
+  let waveBannerEl, waveBannerMainEl, waveBannerSubEl, comboEl;
+  let lastWaveBannerKey = '';
+  let lastWaveBannerAlpha = '';
+  let lastComboKey = '';
   let startScreen, gameOverScreen, pauseOverlay, victoryScreen;
   let muteBtn, pauseBtn;
 
@@ -630,6 +634,10 @@
     waveEl = document.getElementById('wave');
     powerEl = document.getElementById('power');
     hudInnerEl = document.getElementById('hud-inner');
+    waveBannerEl = document.getElementById('waveBanner');
+    waveBannerMainEl = document.getElementById('waveBannerMain');
+    waveBannerSubEl = document.getElementById('waveBannerSub');
+    comboEl = document.getElementById('comboDisplay');
     touchHintEl = document.querySelector('.touch-controls-hint');
     startScreen = document.getElementById('startScreen');
     gameOverScreen = document.getElementById('gameOver');
@@ -675,10 +683,102 @@
     muteBtn.setAttribute('aria-pressed', String(muted));
   }
 
+  function updateComboPosition() {
+    if (!comboEl) return;
+    let topPx = 56;
+    let rightPx = 24;
+    if (hudInnerEl && hudEl && !hudEl.classList.contains('hidden')) {
+      const hudRect = hudInnerEl.getBoundingClientRect();
+      if (hudRect.height > 0) {
+        topPx = Math.round(hudRect.bottom + 8);
+      }
+    }
+    if (canvas) {
+      const canvasRect = canvas.getBoundingClientRect();
+      if (canvasRect.width > 0) {
+        const insetRight = Math.max(0, window.innerWidth - canvasRect.right);
+        rightPx = Math.round(insetRight + Math.max(16, Math.min(28, canvasRect.width * 0.03)));
+      }
+    }
+    comboEl.style.top = topPx + 'px';
+    comboEl.style.right = rightPx + 'px';
+  }
+
+  function syncActionOverlays() {
+    if (waveBannerEl && waveBannerMainEl && waveBannerSubEl) {
+      const showWave = (state === 'playing' || state === 'paused') && waveDelay > 0 && waveDelay < 70;
+      if (!showWave) {
+        if (lastWaveBannerKey !== 'hidden') {
+          waveBannerEl.classList.add('hidden');
+          waveBannerEl.style.opacity = '';
+          lastWaveBannerKey = 'hidden';
+          lastWaveBannerAlpha = '';
+        }
+      } else {
+        const mainText = bossDefeatedBanner ? 'BOSS DEFEATED!' : ('WAVE ' + wave + ' CLEAR');
+        const mainClass = bossDefeatedBanner ? 'banner-boss-defeated' : 'banner-clear';
+        let subText = '';
+        let subClass = 'hidden';
+
+        if (!bossActive) {
+          if (wave % 5 === 0 && !bossSpawnedForWave) {
+            const bossCount = getBossCountForWave(wave);
+            subText = bossCount > 1
+              ? ('⚠ ' + bossCount + ' BOSSES INCOMING ⚠')
+              : '⚠ BOSS INCOMING ⚠';
+            subClass = 'banner-boss-warning';
+          } else if (wave < MAX_WAVE || !bossSpawnedForWave) {
+            const nextWave = wave < MAX_WAVE ? wave + 1 : MAX_WAVE;
+            subText = 'WAVE ' + nextWave + ' INCOMING';
+            subClass = 'banner-incoming';
+          }
+        }
+
+        const key = mainText + '|' + mainClass + '|' + subText + '|' + subClass;
+        if (key !== lastWaveBannerKey) {
+          waveBannerMainEl.textContent = mainText;
+          waveBannerMainEl.className = mainClass;
+          waveBannerSubEl.textContent = subText;
+          waveBannerSubEl.className = subClass;
+          waveBannerEl.classList.remove('hidden');
+          lastWaveBannerKey = key;
+        }
+
+        const alpha = Math.min(1, waveDelay / 15, (70 - waveDelay) / 15).toFixed(3);
+        if (alpha !== lastWaveBannerAlpha) {
+          waveBannerEl.style.opacity = alpha;
+          lastWaveBannerAlpha = alpha;
+        }
+      }
+    }
+
+    if (comboEl) {
+      const showCombo = (state === 'playing' || state === 'paused') && comboCount > 1;
+      if (!showCombo) {
+        if (lastComboKey !== 'hidden') {
+          comboEl.classList.add('hidden');
+          lastComboKey = 'hidden';
+        }
+      } else {
+        const text = 'COMBO x' + Math.min(comboCount, 10);
+        if (lastComboKey === 'hidden' || lastComboKey === '') {
+          updateComboPosition();
+        }
+        if (text !== lastComboKey) {
+          comboEl.textContent = text;
+          comboEl.classList.remove('hidden');
+          lastComboKey = text;
+        }
+      }
+    }
+  }
+
   function syncHudState() {
     if (!hudEl) return;
     hudEl.classList.toggle('hidden', state === 'start');
     hudEl.classList.toggle('hud-paused', state === 'paused');
+    if (state !== 'start') updateComboPosition();
+    syncActionOverlays();
   }
 
   function updatePauseBtn() {
@@ -956,6 +1056,7 @@
     if (initialized && (oldCW !== newCW || oldCH !== newCH)) {
       remapEntities(oldCW, oldCH, newCW, newCH);
     }
+    updateComboPosition();
   }
 
   // ---------------------------------------------------------------------------
@@ -2126,6 +2227,7 @@
       for (let i = 0; i < 4; i++) pips.push(i < player.powerLevel ? '◆' : '◇');
       powerEl.textContent = 'POWER: ' + pips.join('');
     }
+    syncActionOverlays();
   }
 
   // ---------------------------------------------------------------------------
@@ -2966,59 +3068,6 @@
         ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
       });
       ctx.globalAlpha = 1;
-
-      // Wave transition text
-      if ((state === 'playing' || state === 'paused') && waveDelay > 0 && waveDelay < 70) {
-        ctx.globalAlpha = Math.min(1, waveDelay / 15, (70 - waveDelay) / 15);
-        ctx.fillStyle = bossDefeatedBanner ? C.mint : C.yellow;
-        ctx.shadowColor = bossDefeatedBanner ? C.mint : C.yellow;
-        ctx.shadowBlur = 10;
-        ctx.font = 'bold 28px monospace';
-        ctx.textAlign = 'center';
-        const clearLabel = bossDefeatedBanner ? 'BOSS DEFEATED!' : ('WAVE ' + wave + ' CLEAR');
-        ctx.fillText(clearLabel, CW / 2, CH / 2 - 25);
-
-        if (!bossActive) {
-          if (wave % 5 === 0 && !bossSpawnedForWave) {
-            const bossCount = getBossCountForWave(wave);
-            ctx.fillStyle = C.hotPink;
-            ctx.shadowColor = C.hotPink;
-            ctx.font = 'bold 20px monospace';
-            const bossText = bossCount > 1
-              ? '⚠ ' + bossCount + ' BOSSES INCOMING ⚠'
-              : '⚠ BOSS INCOMING ⚠';
-            ctx.fillText(bossText, CW / 2, CH / 2 + 10);
-          } else if (wave < MAX_WAVE || !bossSpawnedForWave) {
-            const nextWave = wave < MAX_WAVE ? wave + 1 : MAX_WAVE;
-            ctx.fillStyle = C.aqua;
-            ctx.shadowColor = C.aqua;
-            ctx.font = '20px monospace';
-            ctx.fillText('WAVE ' + nextWave + ' INCOMING', CW / 2, CH / 2 + 10);
-          }
-        }
-        ctx.shadowBlur = 0;
-        ctx.globalAlpha = 1;
-      }
-
-      // Combo display
-      if (comboCount > 1) {
-        let comboY = 55;
-        if (hudInnerEl && canvas) {
-          const hudRect = hudInnerEl.getBoundingClientRect();
-          const canvasRect = canvas.getBoundingClientRect();
-          if (canvasRect.height > 0) {
-            const hudBottomLogical = ((hudRect.bottom - canvasRect.top) / canvasRect.height) * CH;
-            comboY = Math.max(55, Math.round(hudBottomLogical + 24));
-          }
-        }
-        ctx.fillStyle = C.yellow;
-        ctx.shadowColor = C.yellow;
-        ctx.shadowBlur = 8;
-        ctx.font = 'bold 18px monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('COMBO x' + Math.min(comboCount, 10), CW - 30, comboY);
-        ctx.shadowBlur = 0;
-      }
 
       // Mobile touch controls overlay
       if (state === 'playing') drawTouchControls();
