@@ -48,7 +48,7 @@
   // DOM refs (assigned once after DOMContentLoaded)
   // ---------------------------------------------------------------------------
   let canvas, ctx;
-  let scoreEl, livesEl, waveEl, powerEl, hudInnerEl, touchHintEl;
+  let hudEl, scoreEl, livesEl, waveEl, powerEl, hudInnerEl, touchHintEl;
   let startScreen, gameOverScreen, pauseOverlay, victoryScreen;
   let muteBtn, pauseBtn;
 
@@ -624,6 +624,7 @@
     canvas = document.getElementById('gameCanvas');
     ctx = canvas.getContext('2d');
 
+    hudEl = document.getElementById('hud');
     scoreEl = document.getElementById('score');
     livesEl = document.getElementById('lives');
     waveEl = document.getElementById('wave');
@@ -645,6 +646,7 @@
     rebuildGridLines();
     initialized = true;
 
+    syncHudState();
     updateMuteBtn();
     updatePauseBtn();
     updateUI();
@@ -673,6 +675,12 @@
     muteBtn.setAttribute('aria-pressed', String(muted));
   }
 
+  function syncHudState() {
+    if (!hudEl) return;
+    hudEl.classList.toggle('hidden', state === 'start');
+    hudEl.classList.toggle('hud-paused', state === 'paused');
+  }
+
   function updatePauseBtn() {
     if (!pauseBtn) return;
     const paused = state === 'paused';
@@ -698,6 +706,7 @@
       accumulator = 0;
       lastFrameTime = 0;
       if (pauseOverlay) pauseOverlay.classList.remove('hidden');
+      syncHudState();
       updatePauseBtn();
       SFX.playUiToggle(false);
     } else if (state === 'paused') {
@@ -705,6 +714,7 @@
       accumulator = 0;
       lastFrameTime = 0;
       if (pauseOverlay) pauseOverlay.classList.add('hidden');
+      syncHudState();
       updatePauseBtn();
       SFX.playUiToggle(true);
     }
@@ -1310,6 +1320,7 @@
     accumulator = 0;
     lastFrameTime = 0;
     state = 'playing';
+    syncHudState();
     startScreen.classList.add('hidden');
     if (touchHintEl && isTouchDevice()) touchHintEl.classList.remove('hidden');
     updateUI();
@@ -1357,6 +1368,7 @@
     if (victoryScreen) victoryScreen.classList.add('hidden');
     if (touchHintEl && isTouchDevice()) touchHintEl.classList.remove('hidden');
     state = 'playing';
+    syncHudState();
     updateUI();
     updatePauseBtn();
     SFX.playStart();
@@ -1365,6 +1377,7 @@
   function triggerGameOver() {
     if (state === 'gameover' || state === 'victory') return;
     state = 'gameover';
+    syncHudState();
     endScreenTime = performance.now();
     player.boosting = false;
     SFX.setBoost(false);
@@ -1385,6 +1398,7 @@
   function triggerVictory() {
     if (state === 'gameover' || state === 'victory') return;
     state = 'victory';
+    syncHudState();
     endScreenTime = performance.now();
     player.boosting = false;
     SFX.setBoost(false);

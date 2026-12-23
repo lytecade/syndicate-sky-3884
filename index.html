@@ -77,11 +77,13 @@
     left: 0;
     width: 100%;
     pointer-events: none;
-    z-index: 25;
+    z-index: 15;
     display: flex;
     justify-content: center;
     padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
   }
+  #hud.hidden { display: none !important; }
+  #hud.hud-paused { z-index: 25; }
   #hud-inner {
     display: flex;
     gap: clamp(8px, 2.5vmin, 20px);
@@ -332,7 +334,7 @@
 <canvas id="gameCanvas"></canvas>
 
 <!-- HUD -->
-<div id="hud">
+<div id="hud" class="hidden">
   <div id="hud-inner">
     <span id="score">SCORE: 0</span>
     <span id="lives">LIVES: ♥♥♥</span>
